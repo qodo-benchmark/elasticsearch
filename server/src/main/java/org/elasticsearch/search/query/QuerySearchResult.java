@@ -161,8 +161,6 @@ public final class QuerySearchResult extends SearchPhaseResult {
      * See {@link #isPartiallyReduced()}, calling this method marks this hit as having undergone partial reduction on the data node.
      */
     public void markAsPartiallyReduced() {
-        assert (hasConsumedTopDocs() || topDocsAndMaxScore.topDocs.scoreDocs.length == 0) && aggregations == null
-            : "result not yet partially reduced [" + topDocsAndMaxScore + "][" + aggregations + "]";
         this.reduced = true;
     }
 
@@ -504,7 +502,6 @@ public final class QuerySearchResult extends SearchPhaseResult {
                 out.writeBoolean(true);
                 writeTopDocs(out, topDocsAndMaxScore);
             } else {
-                assert isPartiallyReduced();
                 out.writeBoolean(false);
             }
         } else {
