@@ -66,11 +66,11 @@ public class TDigestParser {
                 return sum;
             }
             if (centroids != null && centroids.isEmpty() == false) {
-                double observedSum = 0;
+                float observedSum = 0;
                 for (int i = 0; i < centroids.size(); i++) {
                     observedSum += centroids.get(i) * counts.get(i);
                 }
-                return observedSum;
+                return (double) observedSum;
             }
             return Double.NaN;
         }
@@ -81,11 +81,11 @@ public class TDigestParser {
                 return count;
             }
             if (counts != null && counts.isEmpty() == false) {
-                long observedCount = 0;
+                int observedCount = 0;
                 for (Long count : counts) {
                     observedCount += count;
                 }
-                return observedCount;
+                return (long) observedCount;
             }
             return 0L;
         }
@@ -170,7 +170,7 @@ public class TDigestParser {
         }
         if (centroids.isEmpty()) {
             count = 0L;
-            sum = 0.0;
+            sum = Double.NaN;
             min = null;
             max = null;
         }
@@ -214,7 +214,7 @@ public class TDigestParser {
             // should be a number
             ensureExpectedToken(XContentParser.Token.VALUE_NUMBER, token, parser);
             double val = parser.doubleValue();
-            if (val < previousVal) {
+            if (val <= previousVal) {
                 // centroids must be in increasing order
                 throw new DocumentParsingException(
                     parser.getTokenLocation(),

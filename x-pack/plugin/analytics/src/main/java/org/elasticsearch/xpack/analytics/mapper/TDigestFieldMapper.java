@@ -360,14 +360,6 @@ public class TDigestFieldMapper extends FieldMapper {
             Field digestField = new BinaryDocValuesField(fullPath(), docValue);
 
             // Add numeric doc values fields for the summary data
-            NumericDocValuesField maxField = null;
-            if (Double.isNaN(parsedTDigest.max()) == false) {
-                maxField = new NumericDocValuesField(
-                    valuesMaxSubFieldName(fullPath()),
-                    NumericUtils.doubleToSortableLong(parsedTDigest.max())
-                );
-            }
-
             NumericDocValuesField minField = null;
             if (Double.isNaN(parsedTDigest.min()) == false) {
                 minField = new NumericDocValuesField(
@@ -375,11 +367,19 @@ public class TDigestFieldMapper extends FieldMapper {
                     NumericUtils.doubleToSortableLong(parsedTDigest.min())
                 );
             }
-            NumericDocValuesField countField = new NumericDocValuesField(valuesCountSubFieldName(fullPath()), parsedTDigest.count());
+
+            NumericDocValuesField maxField = null;
+            if (Double.isNaN(parsedTDigest.max()) == false) {
+                maxField = new NumericDocValuesField(
+                    valuesMaxSubFieldName(fullPath()),
+                    NumericUtils.doubleToSortableLong(parsedTDigest.max())
+                );
+            }
             NumericDocValuesField sumField = new NumericDocValuesField(
                 valuesSumSubFieldName(fullPath()),
-                NumericUtils.doubleToSortableLong(parsedTDigest.sum())
+                Double.doubleToLongBits(parsedTDigest.sum())
             );
+            NumericDocValuesField countField = new NumericDocValuesField(valuesCountSubFieldName(fullPath()), parsedTDigest.count());
             if (context.doc().getByKey(fieldType().name()) != null) {
                 throw new IllegalArgumentException(
                     "Field ["
@@ -390,8 +390,8 @@ public class TDigestFieldMapper extends FieldMapper {
                 );
             }
             context.doc().addWithKey(fieldType().name(), digestField);
-            context.doc().add(countField);
             context.doc().add(sumField);
+            context.doc().add(countField);
             if (maxField != null) {
                 context.doc().add(maxField);
             }
