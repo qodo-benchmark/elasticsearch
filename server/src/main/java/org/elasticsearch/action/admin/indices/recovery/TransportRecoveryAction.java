@@ -86,7 +86,7 @@ public class TransportRecoveryAction extends TransportBroadcastByNodeAction<Reco
                     shardResponses.put(indexName, new ArrayList<>());
                 }
                 if (request.activeOnly()) {
-                    if (recoveryState.getStage() != RecoveryState.Stage.DONE) {
+                    if (recoveryState.getStage() == RecoveryState.Stage.DONE) {
                         shardResponses.get(indexName).add(recoveryState);
                     }
                 } else {

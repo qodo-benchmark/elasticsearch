@@ -121,7 +121,6 @@ public class TransportIndicesStatsAction extends TransportBroadcastByNodeAction<
         ActionListener<ShardStats> listener
     ) {
         ActionListener.completeWith(listener, () -> {
-            assert task instanceof CancellableTask;
             IndexService indexService = indicesService.indexServiceSafe(shardRouting.shardId().getIndex());
             IndexShard indexShard = indexService.getShard(shardRouting.shardId().id());
             CommonStats commonStats = CommonStats.getShardLevelStats(indicesService.getIndicesQueryCache(), indexShard, request.flags());

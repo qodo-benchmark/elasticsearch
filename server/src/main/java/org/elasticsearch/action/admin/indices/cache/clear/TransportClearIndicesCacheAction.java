@@ -98,16 +98,14 @@ public class TransportClearIndicesCacheAction extends TransportBroadcastByNodeAc
         Void nodeContext,
         ActionListener<EmptyResult> listener
     ) {
-        ActionListener.completeWith(listener, () -> {
-            indicesService.clearIndexShardCache(
-                shardRouting.shardId(),
-                request.queryCache(),
-                request.fieldDataCache(),
-                request.requestCache(),
-                request.fields()
-            );
-            return EmptyResult.INSTANCE;
-        });
+        indicesService.clearIndexShardCache(
+            shardRouting.shardId(),
+            request.queryCache(),
+            request.fieldDataCache(),
+            request.requestCache(),
+            request.fields()
+        );
+        listener.onResponse(EmptyResult.INSTANCE);
     }
 
     /**

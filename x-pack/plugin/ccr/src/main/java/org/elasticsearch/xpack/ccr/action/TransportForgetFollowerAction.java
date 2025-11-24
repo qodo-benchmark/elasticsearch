@@ -118,8 +118,8 @@ public class TransportForgetFollowerAction extends TransportBroadcastByNodeActio
                     indexShard.removeRetentionLease(id, new ActionListener<ReplicationResponse>() {
                         @Override
                         public void onResponse(ReplicationResponse replicationResponse) {
-                            releasable.close();
                             delegate.onResponse(EmptyResult.INSTANCE);
+                            releasable.close();
                         }
 
                         @Override
