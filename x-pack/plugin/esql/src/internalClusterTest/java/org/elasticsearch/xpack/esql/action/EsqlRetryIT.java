@@ -65,7 +65,7 @@ public class EsqlRetryIT extends AbstractEsqlIntegTestCase {
         }
     }
 
-    public void testQueryWhileDeletingIndices() {
+    public void testQueryWhileDeletingIndices() throws Exception {
         populateIndices();
         CountDownLatch waitForDeletion = new CountDownLatch(1);
         try {

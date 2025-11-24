@@ -310,13 +310,13 @@ abstract class DataNodeRequestSender {
                         trackShardLevelFailure(shardId, false, entry.getValue());
                         pendingShardIds.add(shardId);
                     }
+                    listener.onResponse(response.completionInfo());
                     onAfterRequest();
                 } catch (Exception ex) {
                     expectNoFailure("expect no failure while handling data node response", ex);
                     listener.onFailure(ex);
                     return;
                 }
-                listener.onResponse(response.completionInfo());
             }
 
             @Override
@@ -327,13 +327,13 @@ abstract class DataNodeRequestSender {
                         trackShardLevelFailure(shardId, receivedData, e);
                         pendingShardIds.add(shardId);
                     }
+                    listener.onResponse(DriverCompletionInfo.EMPTY);
                     onAfterRequest();
                 } catch (Exception ex) {
                     expectNoFailure("expect no failure while handling failure of data node request", ex);
                     listener.onFailure(ex);
                     return;
                 }
-                listener.onResponse(DriverCompletionInfo.EMPTY);
             }
 
             @Override
@@ -347,7 +347,7 @@ abstract class DataNodeRequestSender {
             }
 
             private void expectNoFailure(String message, Exception e) {
-                LOGGER.error(message, e);
+                LOGGER.warn(message, e);
                 assert false : new AssertionError(message, e);
             }
         });
@@ -559,12 +559,12 @@ abstract class DataNodeRequestSender {
                     .filter(shard -> shard.active() && shard.isSearchable())
                     .map(shard -> project.cluster().nodes().get(shard.currentNodeId()))
                     .toList();
-            } catch (Exception ignored) {
+                nodes.put(shardId, allocatedNodes);
+            } catch (IndexOutOfBoundsException ignored) {
                 // If the target index is deleted or the target shard is not found after the query has started,
                 // we skip resolving its new shard routing, and that shard will not be retried.
                 continue;
             }
-            nodes.put(shardId, allocatedNodes);
         }
         return nodes;
     }
