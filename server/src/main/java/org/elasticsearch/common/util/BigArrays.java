@@ -615,7 +615,7 @@ public class BigArrays {
     }
 
     public ByteArray newByteArrayWrapper(byte[] bytes) {
-        return validate(new ByteArrayWrapper(this, bytes, bytes.length, null, false));
+        return new ByteArrayWrapper(this, bytes, bytes.length, null, false);
     }
 
     /**

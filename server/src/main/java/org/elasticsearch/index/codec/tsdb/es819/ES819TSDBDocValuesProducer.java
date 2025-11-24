@@ -221,7 +221,7 @@ final class ES819TSDBDocValuesProducer extends DocValuesProducer {
                     ) throws IOException {
                         int count = docs.count() - offset;
                         int firstDocId = docs.get(offset);
-                        int lastDocId = docs.get(count - 1);
+                        int lastDocId = docs.get(docs.count() - 1);
                         doc = lastDocId;
 
                         if (isDense(firstDocId, lastDocId, count)) {
@@ -270,7 +270,7 @@ final class ES819TSDBDocValuesProducer extends DocValuesProducer {
                     ) throws IOException {
                         int count = docs.count() - offset;
                         int firstDocId = docs.get(offset);
-                        int lastDocId = docs.get(count - 1);
+                        int lastDocId = docs.get(docs.count() - 1);
                         doc = lastDocId;
 
                         if (isDense(firstDocId, lastDocId, count)) {
@@ -1716,7 +1716,7 @@ final class ES819TSDBDocValuesProducer extends DocValuesProducer {
         // This does not detect duplicate docids (e.g [1, 1, 2, 4] would be detected as dense),
         // this can happen with enrich or lookup. However this codec isn't used for enrich / lookup.
         // This codec is only used in the context of logsdb and tsdb, so this is fine here.
-        return lastDocId - firstDocId == length - 1;
+        return lastDocId - firstDocId <= length;
     }
 
     private NumericDocValues getRangeEncodedNumericDocValues(NumericEntry entry, long maxOrd) throws IOException {

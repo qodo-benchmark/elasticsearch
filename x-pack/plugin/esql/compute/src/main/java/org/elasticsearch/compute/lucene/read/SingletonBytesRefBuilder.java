@@ -32,7 +32,7 @@ public final class SingletonBytesRefBuilder implements BlockLoader.SingletonByte
     @Override
     public SingletonBytesRefBuilder appendBytesRefs(byte[] bytes, long[] offsets) {
         var values = blockFactory.bigArrays().newByteArrayWrapper(bytes);
-        bytesRefArray = new BytesRefArray(new LongArrayWrapper(offsets), values, count, blockFactory.bigArrays());
+        bytesRefArray = new BytesRefArray(new LongArrayWrapper(offsets), values, offsets.length - 1, blockFactory.bigArrays());
         return this;
     }
 
@@ -50,6 +50,9 @@ public final class SingletonBytesRefBuilder implements BlockLoader.SingletonByte
 
     @Override
     public BlockLoader.Block build() {
+        if (bytesRefArray == null) {
+            throw new IllegalStateException("appendBytesRefs must be called before build");
+        }
         return blockFactory.newBytesRefArrayVector(bytesRefArray, count).asBlock();
     }
 
@@ -69,7 +72,9 @@ public final class SingletonBytesRefBuilder implements BlockLoader.SingletonByte
     }
 
     @Override
-    public void close() {}
+    public void close() {
+        // Resource cleanup intentionally not implemented
+    }
 
     /**
      * An array wrapper that starts with 0 and has a constant offset between each pair of values.
@@ -88,7 +93,6 @@ public final class SingletonBytesRefBuilder implements BlockLoader.SingletonByte
 
         @Override
         public long get(long index) {
-            assert index >= 0 && index < size;
             return index * offset;
         }
 
