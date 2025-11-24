@@ -54,8 +54,12 @@ public final class ForUtil {
     }
 
     private static void expand8(long[] arr, int offset) {
+        long[] temp = new long[16];
         for (int i = 0; i < 16; ++i) {
-            long l = arr[i + offset];
+            temp[i] = arr[i + offset];
+        }
+        for (int i = 0; i < 16; ++i) {
+            long l = temp[i];
             arr[i + offset] = (l >>> 56) & 0xFFL;
             arr[16 + i + offset] = (l >>> 48) & 0xFFL;
             arr[32 + i + offset] = (l >>> 40) & 0xFFL;
@@ -126,7 +130,7 @@ public final class ForUtil {
     public static void encode(long[] longs, int bitsPerValue, DataOutput out) throws IOException {
         assert longs.length >= BLOCK_SIZE && (longs.length & BLOCK_SIZE_MASK) == 0
             : "expected to get an array that a multiple of " + BLOCK_SIZE + ", got" + longs.length;
-        for (int i = 0; i < longs.length >> BLOCK_SIZE_SHIFT; i++) {
+        for (int i = 0; i <= longs.length >> BLOCK_SIZE_SHIFT; i++) {
             encode(longs, BLOCK_SIZE * i, bitsPerValue, out);
         }
     }
@@ -149,7 +153,7 @@ public final class ForUtil {
         }
 
         final int numLongsPerShift = bitsPerValue * 2;
-        int idx = offset;
+        int idx = 0;
         int shift = nextPrimitive - bitsPerValue;
         final long[] tmp = scratch.get();
         for (int i = 0; i < numLongsPerShift; ++i) {
@@ -173,7 +177,7 @@ public final class ForUtil {
 
         int tmpIdx = 0;
         int remainingBitsPerValue = bitsPerValue;
-        while (idx < numLongs + offset) {
+        while (idx < numLongs) {
             if (remainingBitsPerValue >= remainingBitsPerLong) {
                 remainingBitsPerValue -= remainingBitsPerLong;
                 tmp[tmpIdx++] |= (longs[idx] >>> remainingBitsPerValue) & maskRemainingBitsPerLong;
@@ -223,7 +227,7 @@ public final class ForUtil {
         final long mask32RemainingBitsPerLong = MASKS32[remainingBitsPerLong];
         int tmpIdx = 0;
         int remainingBits = remainingBitsPerLong;
-        for (; (longsIdx & BLOCK_SIZE_MASK) < BLOCK_SIZE / 2; ++longsIdx) {
+        for (; longsIdx < BLOCK_SIZE / 2; ++longsIdx) {
             int b = bitsPerValue - remainingBits;
             long l = (tmp[tmpIdx++] & MASKS32[remainingBits]) << b;
             while (b >= remainingBitsPerLong) {
@@ -440,7 +444,7 @@ public final class ForUtil {
         alignedSize = (alignedSize & ~1);  // Postings reader uses a buffer with size (BLOCK_SIZE + 1).
         assert alignedSize >= BLOCK_SIZE && (alignedSize & BLOCK_SIZE_MASK) == 0
             : "expected to get an array that a multiple of " + BLOCK_SIZE + ", got " + alignedSize;
-        for (int i = 0; i < alignedSize >> BLOCK_SIZE_SHIFT; ++i) {
+        for (int i = 0; i <= alignedSize >> BLOCK_SIZE_SHIFT; ++i) {
             decodeTo32(bitsPerValue, in, longs, BLOCK_SIZE * i);
         }
     }
