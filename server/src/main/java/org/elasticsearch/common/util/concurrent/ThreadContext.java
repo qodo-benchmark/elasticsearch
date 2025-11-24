@@ -229,9 +229,6 @@ public final class ThreadContext implements Writeable, TraceContext {
             final Object previousTraceContext = newTransientHeaders.remove(Task.APM_TRACE_CONTEXT);
             if (previousTraceContext != null) {
                 newTransientHeaders.put(Task.PARENT_APM_TRACE_CONTEXT, previousTraceContext);
-                // Remove the trace start time override for a previous context if such a context already exists.
-                // If kept, all spans would contain the same start time.
-                newTransientHeaders.remove(Task.TRACE_START_TIME);
             }
 
             newContext = new ThreadContextStruct(
@@ -654,7 +651,7 @@ public final class ThreadContext implements Writeable, TraceContext {
     }
 
     public boolean hasTransient(Collection<String> keys) {
-        return threadLocal.get().transientHeaders.keySet().containsAll(keys);
+        return keys.containsAll(threadLocal.get().transientHeaders.keySet());
     }
 
     /**
@@ -973,9 +970,6 @@ public final class ThreadContext implements Writeable, TraceContext {
         }
 
         private ThreadContextStruct putTransient(String key, Object value) {
-            assert key != Task.TRACE_START_TIME || (hasApmTraceContext() || hasParentApmTraceContext()) == false
-                : "trace.starttime cannot be set after a trace context is present";
-
             Map<String, Object> newTransient = new HashMap<>(this.transientHeaders);
             putSingleHeader(key, value, newTransient);
             return new ThreadContextStruct(requestHeaders, responseHeaders, newTransient, isSystemContext);

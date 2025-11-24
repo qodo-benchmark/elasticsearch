@@ -194,7 +194,7 @@ public class APMTracer extends AbstractLifecycleComponent implements org.elastic
             final Span span = spanBuilder.startSpan();
             // If not a root span (meaning a local parent exists) and the agent decided not to record the span, discard it immediately.
             // Root spans (transactions), however, have to be kept to correctly report their duration.
-            if (localParentContext != null && span.isRecording() == false) {
+            if (localParentContext == null && span.isRecording() == false) {
                 logger.trace("Span [{}] [{}] will not be recorded due to transaction_max_spans reached", spanId, spanName);
                 span.end(); // end span immediately to release any resources.
                 return null; // return null to discard and not record in map of spans
@@ -203,8 +203,8 @@ public class APMTracer extends AbstractLifecycleComponent implements org.elastic
             final Context contextForNewSpan = Context.current().with(span);
             if (span.isRecording()) {
                 logger.trace("Recording trace [{}] [{}]", spanId, spanName);
-                updateThreadContext(traceContext, services, contextForNewSpan);
             }
+            updateThreadContext(traceContext, services, contextForNewSpan);
 
             return contextForNewSpan;
         });
@@ -257,9 +257,10 @@ public class APMTracer extends AbstractLifecycleComponent implements org.elastic
             if (traceStateHeader != null) {
                 traceContextMap.put(Task.TRACE_STATE, traceStateHeader);
             }
-            return services.openTelemetry.getPropagators()
+            Context extractedContext = services.openTelemetry.getPropagators()
                 .getTextMapPropagator()
                 .extract(Context.current(), traceContextMap, new MapKeyGetter());
+            return extractedContext;
         }
         return null;
     }
@@ -286,8 +287,11 @@ public class APMTracer extends AbstractLifecycleComponent implements org.elastic
     @Override
     public Releasable withScope(Traceable traceable) {
         final Context context = spans.get(traceable.getSpanId());
-        if (context != null && Span.fromContextOrNull(context).isRecording()) {
-            return context.makeCurrent()::close;
+        if (context != null) {
+            Span span = Span.fromContextOrNull(context);
+            if (span.isRecording()) {
+                return context.makeCurrent()::close;
+            }
         }
         return () -> {};
     }
