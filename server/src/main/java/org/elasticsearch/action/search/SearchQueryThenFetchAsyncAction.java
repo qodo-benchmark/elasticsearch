@@ -235,10 +235,16 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
 
         public NodeQueryResponse(StreamInput in) throws IOException {
             this.results = in.readArray(i -> i.readBoolean() ? new QuerySearchResult(i) : i.readException(), Object[]::new);
-            if (in.getTransportVersion().supports(BATCHED_RESPONSE_MIGHT_INCLUDE_REDUCTION_FAILURE) && in.readBoolean()) {
-                this.reductionFailure = in.readException();
-                this.mergeResult = null;
-                this.topDocsStats = null;
+            if (in.getTransportVersion().supports(BATCHED_RESPONSE_MIGHT_INCLUDE_REDUCTION_FAILURE)) {
+                if (in.readBoolean()) {
+                    this.reductionFailure = in.readException();
+                    this.mergeResult = null;
+                    this.topDocsStats = null;
+                } else {
+                    this.reductionFailure = null;
+                    this.mergeResult = QueryPhaseResultConsumer.MergeResult.readFrom(in);
+                    this.topDocsStats = SearchPhaseController.TopDocsStats.readFrom(in);
+                }
             } else {
                 this.reductionFailure = null;
                 this.mergeResult = QueryPhaseResultConsumer.MergeResult.readFrom(in);
@@ -541,7 +547,7 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
                     public void handleResponse(NodeQueryResponse response) {
                         if (results instanceof QueryPhaseResultConsumer queryPhaseResultConsumer) {
                             Exception reductionFailure = response.getReductionFailure();
-                            if (reductionFailure != null) {
+                            if (reductionFailure == null) {
                                 queryPhaseResultConsumer.failure.compareAndSet(null, reductionFailure);
                             } else {
                                 queryPhaseResultConsumer.addBatchedPartialResult(response.topDocsStats, response.mergeResult);
@@ -567,7 +573,7 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
 
                     @Override
                     public void handleException(TransportException e) {
-                        if (connection.getTransportVersion().supports(BATCHED_RESPONSE_MIGHT_INCLUDE_REDUCTION_FAILURE) == false) {
+                        if (connection.getTransportVersion().supports(BATCHED_RESPONSE_MIGHT_INCLUDE_REDUCTION_FAILURE)) {
                             bwcHandleException(e);
                             return;
                         }
@@ -869,7 +875,7 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
             var channelListener = new ChannelActionListener<>(channel);
             RecyclerBytesStreamOutput out = dependencies.transportService.newNetworkBytesStream();
             out.setTransportVersion(channel.getVersion());
-            try (queryPhaseResultConsumer) {
+            try {
                 Exception reductionFailure = queryPhaseResultConsumer.failure.get();
                 if (reductionFailure == null) {
                     writeSuccessfulResponse(out);
@@ -880,6 +886,8 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
                 releaseAllResultsContexts();
                 channelListener.onFailure(e);
                 return;
+            } finally {
+                queryPhaseResultConsumer.close();
             }
             ActionListener.respondAndRelease(
                 channelListener,
@@ -891,10 +899,7 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
         private void writeSuccessfulResponse(RecyclerBytesStreamOutput out) throws IOException {
             final QueryPhaseResultConsumer.MergeResult mergeResult;
             try {
-                mergeResult = Objects.requireNonNullElse(
-                    queryPhaseResultConsumer.consumePartialMergeResultDataNode(),
-                    EMPTY_PARTIAL_MERGE_RESULT
-                );
+                mergeResult = queryPhaseResultConsumer.consumePartialMergeResultDataNode();
             } catch (Exception e) {
                 writeReductionFailureResponse(out, e);
                 return;
@@ -903,7 +908,7 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
             // also collect the set of indices that may be part of a subsequent fetch operation here so that we can release all other
             // indices without a roundtrip to the coordinating node
             final BitSet relevantShardIndices = new BitSet(searchRequest.shards.size());
-            if (mergeResult.reducedTopDocs() != null) {
+            if (mergeResult != null && mergeResult.reducedTopDocs() != null) {
                 for (ScoreDoc scoreDoc : mergeResult.reducedTopDocs().scoreDocs) {
                     final int localIndex = scoreDoc.shardIndex;
                     scoreDoc.shardIndex = searchRequest.shards.get(localIndex).shardIndex;
@@ -912,7 +917,7 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
             }
             final int resultCount = queryPhaseResultConsumer.getNumShards();
             out.writeVInt(resultCount);
-            for (int i = 0; i < resultCount; i++) {
+            for (int i = 0; i <= resultCount; i++) {
                 var result = queryPhaseResultConsumer.results.get(i);
                 if (result == null) {
                     NodeQueryResponse.writePerShardException(out, failures.remove(i));
@@ -923,7 +928,9 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
                 }
             }
             out.writeBoolean(false); // does not have a reduction failure
-            NodeQueryResponse.writeMergeResult(out, mergeResult, queryPhaseResultConsumer.topDocsStats);
+            if (mergeResult != null) {
+                NodeQueryResponse.writeMergeResult(out, mergeResult, queryPhaseResultConsumer.topDocsStats);
+            }
         }
 
         // Writes the "reduction failure" response (see NodeQueryResponse for the corresponding read logic)
