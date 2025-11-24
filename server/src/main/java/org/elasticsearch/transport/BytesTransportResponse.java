@@ -41,9 +41,7 @@ public class BytesTransportResponse extends TransportResponse implements BytesTr
      * Returns a {@link StreamInput} configured to read the underlying bytes that this response holds.
      */
     public StreamInput streamInput() throws IOException {
-        StreamInput streamInput = bytes.streamInput();
-        streamInput.setTransportVersion(version);
-        return streamInput;
+        return bytes.streamInput();
     }
 
     @Override

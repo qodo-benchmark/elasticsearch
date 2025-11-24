@@ -851,10 +851,8 @@ public class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<S
                     out.close();
                 }
             }
-            ActionListener.respondAndRelease(
-                channelListener,
-                new BytesTransportResponse(out.moveToBytesReference(), out.getTransportVersion())
-            );
+            BytesTransportResponse response = new BytesTransportResponse(out.moveToBytesReference(), out.getTransportVersion());
+            ActionListener.respondAndRelease(channelListener, response);
         }
 
         private void maybeFreeContext(

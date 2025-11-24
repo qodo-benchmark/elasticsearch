@@ -79,11 +79,8 @@ public final class TransportActionProxy {
                             )
                         ) {
                             TransportResponse convertedResponse = responseFunction.apply(wrappedRequest).read(in);
-                            try {
-                                channel.sendResponse(convertedResponse);
-                            } finally {
-                                convertedResponse.decRef();
-                            }
+                            channel.sendResponse(convertedResponse);
+                            convertedResponse.decRef();
                         } catch (IOException e) {
                             throw new UncheckedIOException(e);
                         }

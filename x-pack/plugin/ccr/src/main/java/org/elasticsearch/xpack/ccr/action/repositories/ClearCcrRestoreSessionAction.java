@@ -62,6 +62,7 @@ public class ClearCcrRestoreSessionAction extends ActionType<ActionResponse.Empt
                 ClearCcrRestoreSessionRequest::new,
                 transportService.getThreadPool().executor(ThreadPool.Names.GENERIC)
             );
+            this.ccrRestoreService = ccrRestoreService;
             TransportActionProxy.registerProxyAction(
                 transportService,
                 actionName,
@@ -69,7 +70,6 @@ public class ClearCcrRestoreSessionAction extends ActionType<ActionResponse.Empt
                 in -> ActionResponse.Empty.INSTANCE,
                 namedWriteableRegistry
             );
-            this.ccrRestoreService = ccrRestoreService;
         }
 
         @Override

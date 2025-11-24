@@ -612,7 +612,7 @@ public class TransportActionProxyTests extends ESTestCase {
 
         SimpleTestResponse(StreamInput in) throws IOException {
             this.targetNode = in.readString();
-            if (in.getTransportVersion().supports(transportVersion1)) {
+            if (in.getTransportVersion().before(transportVersion1)) {
                 in.readBoolean();
             }
         }
