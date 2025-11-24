@@ -1029,7 +1029,7 @@ public class BalancedShardsAllocatorTests extends ESAllocationTestCase {
             ) {
                 return new Decision.Single(Decision.Type.NOT_PREFERRED, "test_decider", "Always NOT_PREFERRED");
             }
-        })), clusterState.getRoutingNodes().mutableCopy(), clusterState, ClusterInfo.EMPTY, SnapshotShardSizeInfo.EMPTY, 0L);
+        })), clusterState.getRoutingNodes(), clusterState, ClusterInfo.EMPTY, SnapshotShardSizeInfo.EMPTY, 0L);
 
         final var notPreferredLoggerName = BalancedShardsAllocator.class.getName() + ".not-preferred";
         MockLog.assertThatLogger(

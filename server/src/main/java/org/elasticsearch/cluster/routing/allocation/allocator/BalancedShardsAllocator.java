@@ -867,14 +867,12 @@ public class BalancedShardsAllocator implements ShardsAllocator {
                 // can use the cached decision.
                 final var moveDecision = shardMoved ? decideMove(index, shardRouting) : storedShardMovement.moveDecision();
                 if (moveDecision.isDecisionTaken() && moveDecision.cannotRemainAndCanMove()) {
-                    if (notPreferredLogger.isDebugEnabled()) {
-                        notPreferredLogger.debug(
-                            "Moving shard [{}] to [{}] from a NOT_PREFERRED allocation, explanation is [{}]",
-                            shardRouting,
-                            moveDecision.getTargetNode().getName(),
-                            moveDecision.getCanRemainDecision().getExplanation()
-                        );
-                    }
+                    notPreferredLogger.debug(
+                        "Moving shard [{}] to [{}] from a NOT_PREFERRED allocation, explanation is [{}]",
+                        shardRouting,
+                        moveDecision.getTargetNode().getName(),
+                        moveDecision.getAllocationDecision().getExplanation()
+                    );
                     executeMove(shardRouting, index, moveDecision, "move-non-preferred");
                     // Return after a single move so that the change can be simulated before further moves are made.
                     return true;

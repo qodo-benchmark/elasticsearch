@@ -164,7 +164,7 @@ public class WriteLoadConstraintDecider extends AllocationDecider {
                     nodeWriteThreadPoolStats.maxThreadPoolQueueLatencyMillis(),
                     nodeWriteThreadPoolQueueLatencyThreshold.toHumanReadableString(2),
                     nodeWriteThreadPoolStats.averageThreadPoolUtilization(),
-                    shardWriteLoad == null ? "unknown" : shardWriteLoad
+                    shardWriteLoad
                 );
                 if (logger.isDebugEnabled()) {
                     logCanRemainMessage.maybeExecute(() -> logger.debug(explain));
