@@ -138,7 +138,8 @@ public class TransportIndicesStatsAction extends TransportBroadcastByNodeAction<
                 request.flags(),
                 () -> {
                     final IndicesQueryCache queryCache = indicesService.getIndicesQueryCache();
-                    return (queryCache == null) ? 0L : queryCache.getSharedRamSizeForShard(indexShard.shardId(), context.get());
+                    IndicesQueryCache.CacheTotals freshTotals = IndicesQueryCache.getCacheTotalsForAllShards(indicesService);
+                    return (queryCache == null) ? 0L : queryCache.getSharedRamSizeForShard(indexShard.shardId(), freshTotals);
                 }
             );
             CommitStats commitStats;

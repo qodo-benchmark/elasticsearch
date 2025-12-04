@@ -264,9 +264,6 @@ public class TransportClusterStatsAction extends TransportNodesAction<
             false,
             false
         );
-        Supplier<Map<ShardId, Long>> shardIdToSharedRam = CachedSupplier.wrap(
-            () -> IndicesQueryCache.getSharedRamSizeForAllShards(indicesService)
-        );
         List<ShardStats> shardsStats = new ArrayList<>();
         for (IndexService indexService : indicesService) {
             for (IndexShard indexShard : indexService) {
@@ -287,6 +284,9 @@ public class TransportClusterStatsAction extends TransportNodesAction<
                         seqNoStats = null;
                         retentionLeaseStats = null;
                     }
+                    Supplier<Map<ShardId, Long>> shardIdToSharedRam = CachedSupplier.wrap(
+                        () -> IndicesQueryCache.getSharedRamSizeForAllShards(indicesService)
+                    );
                     shardsStats.add(
                         new ShardStats(
                             indexShard.routingEntry(),

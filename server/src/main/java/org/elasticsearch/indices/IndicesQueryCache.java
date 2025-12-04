@@ -140,8 +140,8 @@ public class IndicesQueryCache implements QueryCache, Closeable {
         for (final IndexService indexService : indicesService) {
             for (final IndexShard indexShard : indexService) {
                 final var shardId = indexShard.shardId();
-                long cacheSize = hasQueryCache ? queryCache.getCacheSizeForShard(shardId) : 0L;
                 shardCount++;
+                long cacheSize = hasQueryCache ? queryCache.getCacheSizeForShard(shardId) : 0L;
                 assert cacheSize >= 0 : "Unexpected cache size of " + cacheSize + " for shard " + shardId;
                 totalItemsInCache += cacheSize;
             }
@@ -176,7 +176,7 @@ public class IndicesQueryCache implements QueryCache, Closeable {
         final long additionalRamBytesUsed;
         if (totalItemsInCache == 0) {
             // all shards have zero cache footprint, so we apportion the size of the shared bytes equally across all shards
-            additionalRamBytesUsed = Math.round((double) sharedRamBytesUsed / shardCount);
+            additionalRamBytesUsed = Math.round((double) sharedRamBytesUsed / totalItemsInCache);
         } else {
             /*
              * Some shards have nonzero cache footprint, so we apportion the size of the shared bytes proportionally to the number of
