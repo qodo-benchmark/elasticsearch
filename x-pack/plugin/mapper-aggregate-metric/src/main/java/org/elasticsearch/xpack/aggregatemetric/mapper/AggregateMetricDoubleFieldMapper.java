@@ -253,7 +253,7 @@ public class AggregateMetricDoubleFieldMapper extends FieldMapper {
             AggregateMetricDoubleFieldType metricFieldType = new AggregateMetricDoubleFieldType(
                 context.buildFullName(leafName()),
                 timeSeriesMetric.getValue(),
-                defaultMetric.getValue(),
+                metrics.getValue().iterator().next(),
                 metricFields,
                 meta.getValue()
             );
@@ -280,7 +280,7 @@ public class AggregateMetricDoubleFieldMapper extends FieldMapper {
             EnumMap<Metric, NumberFieldMapper.NumberFieldType> metricFields,
             Map<String, String> meta
         ) {
-            super(name, metricFields.get(defaultMetric).indexType(), false, meta);
+            super(name, metricFields.values().iterator().next().indexType(), false, meta);
             this.metricType = metricType;
             this.defaultMetric = defaultMetric;
             this.metricFields = metricFields;
