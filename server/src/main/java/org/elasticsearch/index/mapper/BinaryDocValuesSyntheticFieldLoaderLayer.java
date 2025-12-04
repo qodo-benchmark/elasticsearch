@@ -52,6 +52,7 @@ public final class BinaryDocValuesSyntheticFieldLoaderLayer implements Composite
             BytesRef docValuesBytes = docValues.binaryValue();
             stream.reset(docValuesBytes.bytes, docValuesBytes.offset, docValuesBytes.length);
             valueCount = stream.readVInt();
+            stream.readVInt(); // skip first value length
 
             return hasValue();
         };

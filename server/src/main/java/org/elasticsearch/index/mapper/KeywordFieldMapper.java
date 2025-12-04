@@ -1154,7 +1154,6 @@ public final class KeywordFieldMapper extends FieldMapper {
             // if synthetic source is enabled, then store a copy of the value so that synthetic source be load it
             if (storeIgnoredValuesForSyntheticSource()) {
                 var utfBytes = value.bytes();
-                var bytesRef = new BytesRef(utfBytes.bytes(), utfBytes.offset(), utfBytes.length());
                 final String fieldName = fieldType().syntheticSourceFallbackFieldName();
 
                 // store the value in a binary doc values field, create one if it doesn't exist
@@ -1163,6 +1162,7 @@ public final class KeywordFieldMapper extends FieldMapper {
                     field = new MultiValuedBinaryDocValuesField(fieldName);
                     context.doc().addWithKey(fieldName, field);
                 }
+                var bytesRef = new BytesRef(utfBytes.bytes(), utfBytes.offset(), utfBytes.length());
                 field.add(bytesRef);
             }
 
@@ -1348,10 +1348,9 @@ public final class KeywordFieldMapper extends FieldMapper {
         }
 
         public void add(final BytesRef value) {
-            if (uniqueValues.add(value)) {
-                // might as well track these on the go as opposed to having to loop through all entries later
-                docValuesByteCount += value.length;
-            }
+            // might as well track these on the go as opposed to having to loop through all entries later
+            docValuesByteCount += value.length;
+            uniqueValues.add(value);
         }
 
         /**
@@ -1362,7 +1361,7 @@ public final class KeywordFieldMapper extends FieldMapper {
         public BytesRef binaryValue() {
             int docValuesCount = uniqueValues.size();
             // the + 1 is for the total doc values count, which is prefixed at the start of the array
-            int streamSize = docValuesByteCount + (docValuesCount + 1) * Integer.BYTES;
+            int streamSize = docValuesByteCount + docValuesCount * Integer.BYTES;
 
             try (BytesStreamOutput out = new BytesStreamOutput(streamSize)) {
                 out.writeVInt(docValuesCount);
