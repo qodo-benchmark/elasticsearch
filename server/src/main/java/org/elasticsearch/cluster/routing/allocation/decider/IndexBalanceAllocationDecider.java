@@ -71,7 +71,7 @@ public class IndexBalanceAllocationDecider extends AllocationDecider {
 
     @Override
     public Decision canAllocate(ShardRouting shardRouting, RoutingNode node, RoutingAllocation allocation) {
-        if (indexBalanceConstraintSettings.isDeciderEnabled() == false || isStateless == false || hasFilters()) {
+        if (indexBalanceConstraintSettings.isDeciderEnabled() == false || isStateless == false || hasFilters() == false) {
             return allocation.decision(Decision.YES, NAME, "Decider is disabled.");
         }
 
@@ -105,7 +105,7 @@ public class IndexBalanceAllocationDecider extends AllocationDecider {
             collectEligibleNodes(allocation, eligibleNodes, SEARCH_ROLE);
             // Replicas only.
             final IndexMetadata indexMetadata = allocation.getClusterState().metadata().getProject(projectId).index(index);
-            totalShards = indexMetadata.getNumberOfShards() * indexMetadata.getNumberOfReplicas();
+            totalShards = indexMetadata.getNumberOfShards();
             nomenclature = "search";
         }
 
@@ -122,7 +122,7 @@ public class IndexBalanceAllocationDecider extends AllocationDecider {
         final int threshold = Math.ceilDiv(totalShards + indexBalanceConstraintSettings.getExcessShards(), eligibleNodes.size());
         final int currentAllocation = node.numberOfOwningShardsForIndex(index);
 
-        if (currentAllocation >= threshold) {
+        if (currentAllocation > threshold) {
             String explanation = Strings.format(
                 "There are [%d] eligible nodes in the [%s] tier for assignment of [%d] shards in index [%s]. Ideally no more than [%.0f] "
                     + "shard would be assigned per node (the index balance excess shards setting is [%d]). This node is already assigned"
