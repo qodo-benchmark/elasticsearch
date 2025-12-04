@@ -137,13 +137,13 @@ public class TransportNodeDeprecationCheckAction extends TransportNodesAction<
             ClusterState,
             XPackLicenseState,
             DeprecationIssue> c : nodeSettingsChecks) {
-            DeprecationIssue deprecationIssue = c.apply(filteredNodeSettings, pluginsService.info(), filteredClusterState, licenseState);
+            DeprecationIssue deprecationIssue = c.apply(settings, pluginsService.info(), filteredClusterState, licenseState);
             if (deprecationIssue != null) {
                 issues.add(deprecationIssue);
             }
         }
         DeprecationIssue watermarkIssue = checkDiskLowWatermark(
-            filteredNodeSettings,
+            settings,
             filteredClusterState.metadata().settings(),
             clusterInfoService.getClusterInfo(),
             clusterService.getClusterSettings(),
