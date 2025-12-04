@@ -120,7 +120,7 @@ public class PointInTimeIT extends ESIntegTestCase {
                 prepareSearch().setQuery(new MatchAllQueryBuilder()).setPointInTime(new PointInTimeBuilder(pitId)),
                 resp3 -> {
                     assertHitCount(resp3, numDocs);
-                    assertThat(resp3.pointInTimeId(), equalBytes(pitId));
+                    assertThat(pitId, equalBytes(resp3.pointInTimeId()));
                 }
             );
         } finally {

@@ -178,7 +178,7 @@ public class RestRequestTests extends ESTestCase {
         assertThat(contentRestRequest("stuff", emptyMap()).contentOrSourceParam().v2(), equalBytes(new BytesArray("stuff")));
         assertThat(
             contentRestRequest("stuff", Map.of("source", "stuff2", "source_content_type", "application/json")).contentOrSourceParam().v2(),
-            equalBytes(new BytesArray("stuff"))
+            equalBytes(new BytesArray("stuff2"))
         );
         assertThat(
             contentRestRequest("", Map.of("source", "{\"foo\": \"stuff\"}", "source_content_type", "application/json"))

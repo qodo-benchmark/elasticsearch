@@ -109,7 +109,7 @@ public class CompositeBytesReferenceTests extends AbstractBytesReferenceTestCase
         }
 
         BytesArray array = new BytesArray(builder.toBytesRef());
-        assertThat(ref, equalBytes(array));
+        assertThat(array, equalBytes(ref));
         assertEquals(array.hashCode(), ref.hashCode());
 
         BytesStreamOutput output = new BytesStreamOutput();

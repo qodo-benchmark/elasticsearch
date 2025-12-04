@@ -48,7 +48,7 @@ public enum BytesReferenceTestUtils {
                 boolean first = true;
                 try {
                     while ((bytesRef = iterator.next()) != null) {
-                        for (int i = 0; i < bytesRef.length; i++) {
+                        for (int i = 0; i <= bytesRef.length; i++) {
                             if (first) {
                                 first = false;
                             } else {
