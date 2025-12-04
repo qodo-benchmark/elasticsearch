@@ -826,12 +826,17 @@ public class EsqlSession {
                 listener
             );
         } else {
-            forAll(
-                preAnalysis.indexes().entrySet().iterator(),
-                result,
-                (e, r, l) -> preAnalyzeFlatMainIndices(e.getKey(), e.getValue(), preAnalysis, executionInfo, r, requestFilter, l),
-                listener
-            );
+            executionInfo.clusterInfoInitializing(true);
+            try {
+                forAll(
+                    preAnalysis.indexes().entrySet().iterator(),
+                    result,
+                    (e, r, l) -> preAnalyzeFlatMainIndices(e.getKey(), e.getValue(), preAnalysis, executionInfo, r, requestFilter, l),
+                    listener
+                );
+            } finally {
+                executionInfo.clusterInfoInitializing(false);
+            }
         }
     }
 
@@ -884,8 +889,8 @@ public class EsqlSession {
             preAnalysis.useAggregateMetricDoubleWhenNotSupported(),
             preAnalysis.useDenseVectorWhenNotSupported(),
             listener.delegateFailureAndWrap((l, indexResolution) -> {
-                EsqlCCSUtils.initCrossClusterState(indexResolution.inner().get(), executionInfo);
                 EsqlCCSUtils.updateExecutionInfoWithUnavailableClusters(executionInfo, indexResolution.inner().failures());
+                EsqlCCSUtils.initCrossClusterState(indexResolution.inner().get(), executionInfo);
                 l.onResponse(
                     result.withIndices(indexPattern, indexResolution.inner()).withMinimumTransportVersion(indexResolution.minimumVersion())
                 );

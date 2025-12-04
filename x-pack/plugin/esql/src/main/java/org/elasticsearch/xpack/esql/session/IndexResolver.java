@@ -154,7 +154,7 @@ public class IndexResolver {
             useDenseVectorWhenNotSupported,
             (indexPattern1, fieldCapabilitiesResponse) -> Maps.transformValues(
                 EsqlResolvedIndexExpression.from(fieldCapabilitiesResponse),
-                v -> List.copyOf(v.expression())
+                v -> List.copyOf(v.resolved())
             ),
             listener
         );

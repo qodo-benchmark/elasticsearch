@@ -282,7 +282,7 @@ public class EsqlExecutionInfo implements ChunkedToXContentObject, Writeable {
         swapCluster(clusterAlias, (ca, previous) -> {
             var expr = indexExpression;
             if (previous != null) {
-                expr = previous.getIndexExpression() + "," + indexExpression;
+                expr = indexExpression + "," + previous.getIndexExpression();
             }
             return new Cluster(clusterAlias, expr, shouldSkipOnFailure(clusterAlias));
         });
