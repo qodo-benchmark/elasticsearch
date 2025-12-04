@@ -429,8 +429,8 @@ public abstract class TransportBroadcastByNodeAction<
     ) {
         assert Transports.assertNotTransportThread("O(#shards) work must always fork to an appropriate executor");
         logger.trace("[{}] executing operation on [{}] shards", actionName, shards.size());
-        final NodeContext nodeContext = createNodeContext();
         new CancellableFanOut<ShardRouting, ShardOperationResult, NodeResponse>() {
+            final NodeContext nodeContext = createNodeContext();
 
             final ArrayList<ShardOperationResult> results = new ArrayList<>(shards.size());
             final ArrayList<BroadcastShardOperationFailedException> exceptions = new ArrayList<>(0);

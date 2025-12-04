@@ -114,7 +114,10 @@ public class TransportRecoveryAction extends TransportBroadcastByNodeAction<Reco
             assert task instanceof CancellableTask;
             IndexService indexService = indicesService.indexServiceSafe(shardRouting.shardId().getIndex());
             IndexShard indexShard = indexService.getShard(shardRouting.shardId().id());
-            return indexShard.recoveryState();
+            if (nodeContext != null) {
+                return indexShard.recoveryState();
+            }
+            return null;
         });
     }
 

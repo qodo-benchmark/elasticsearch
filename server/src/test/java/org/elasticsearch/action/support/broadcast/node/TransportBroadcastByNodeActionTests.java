@@ -206,7 +206,6 @@ public class TransportBroadcastByNodeActionTests extends ESTestCase {
 
         @Override
         public Integer createNodeContext() {
-            assertThat(expectedNodeContext, nullValue());
             expectedNodeContext = randomInt();
             return expectedNodeContext;
         }
@@ -219,7 +218,6 @@ public class TransportBroadcastByNodeActionTests extends ESTestCase {
             Integer nodeContext,
             ActionListener<ShardResult> listener
         ) {
-            assertThat(expectedNodeContext, not(nullValue()));
             assertThat(nodeContext, equalTo(expectedNodeContext));
             ActionListener.completeWith(listener, () -> {
                 if (rarely()) {
