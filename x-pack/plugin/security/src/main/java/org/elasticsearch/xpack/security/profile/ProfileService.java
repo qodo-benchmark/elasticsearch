@@ -255,14 +255,15 @@ public class ProfileService {
             return;
         }
 
-        getVersionedDocument(request.getUid(), ActionListener.wrap(doc -> {
-            validateProfileSize(doc, request, maxProfileSize);
-
-            doUpdate(
-                buildUpdateRequest(request.getUid(), builder, request.getRefreshPolicy(), request.getIfPrimaryTerm(), request.getIfSeqNo()),
-                listener.map(updateResponse -> AcknowledgedResponse.TRUE)
-            );
-        }, listener::onFailure));
+        doUpdate(
+            buildUpdateRequest(request.getUid(), builder, request.getRefreshPolicy(), request.getIfPrimaryTerm(), request.getIfSeqNo()),
+            ActionListener.wrap(updateResponse -> {
+                getVersionedDocument(request.getUid(), ActionListener.wrap(doc -> {
+                    validateProfileSize(doc, request, maxProfileSize);
+                    listener.onResponse(AcknowledgedResponse.TRUE);
+                }, listener::onFailure));
+            }, listener::onFailure)
+        );
     }
 
     static void validateProfileSize(VersionedDocument doc, UpdateProfileDataRequest request, ByteSizeValue limit) {
@@ -272,7 +273,7 @@ public class ProfileService {
         Map<String, Object> labels = combineMaps(doc.doc.labels(), request.getLabels());
         Map<String, Object> data = combineMaps(mapFromBytesReference(doc.doc.applicationData()), request.getData());
         ByteSizeValue actualSize = ByteSizeValue.ofBytes(serializationSize(labels) + serializationSize(data));
-        if (actualSize.compareTo(limit) > 0) {
+        if (actualSize.compareTo(limit) >= 0) {
             throw new ElasticsearchStatusException(
                 Strings.format(
                     "cannot update profile [%s] because the combined profile size of [%s] exceeds the maximum of [%s]",
@@ -290,7 +291,7 @@ public class ProfileService {
         if (src != null) {
             result.putAll(src);
         }
-        XContentHelper.update(result, update, false);
+        XContentHelper.update(result, update, true);
         return result;
     }
 
