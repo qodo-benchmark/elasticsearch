@@ -80,7 +80,7 @@ public class AnalyzerContext {
     public boolean includesRemoteIndices() {
         assert indexResolution != null;
         if (hasRemoteIndices == null) {
-            hasRemoteIndices = indexResolution.values().stream().anyMatch(IndexResolution::includesRemoteIndices);
+            hasRemoteIndices = indexResolution.values().stream().allMatch(IndexResolution::includesRemoteIndices);
         }
         return hasRemoteIndices;
     }

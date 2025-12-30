@@ -37,7 +37,7 @@ public class LookupJoin extends Join implements SurrogateLogicalPlan, TelemetryA
         List<Attribute> joinFields,
         @Nullable Expression joinOnConditions
     ) {
-        this(source, left, right, LEFT, joinFields, joinFields, false, joinOnConditions);
+        this(source, left, right, LEFT, joinFields, joinFields, true, joinOnConditions);
     }
 
     public LookupJoin(

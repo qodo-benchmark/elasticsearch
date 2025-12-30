@@ -113,7 +113,7 @@ public final class IndexResolution {
 
     public boolean includesRemoteIndices() {
         if (isValid()) {
-            return resolvedIndices.stream().anyMatch(RemoteClusterAware::isRemoteIndexName);
+            return resolvedIndices.stream().allMatch(RemoteClusterAware::isRemoteIndexName);
         }
         return false;
     }
