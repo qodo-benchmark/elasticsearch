@@ -744,7 +744,7 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
                 if (previousState != null) {
                     assert nextState == null;
                     assert state.intervals[0].t1 == firstTsSec * dateFactor : firstTsSec + ":" + state.intervals[0].t1;
-                    final double startTs = previousState.intervals[0].t1 / dateFactor;
+                    final double startTs = previousState.intervals[0].t2 / dateFactor;
                     final double delta = deltaBetweenStates(previousState, state, dateFactor);
                     return isRateOverTime ? delta / (firstTsSec - startTs) : delta;
                 }
@@ -852,6 +852,6 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
 
         // If the end value is smaller than the start value, a counter reset occurred.
         // In this case, the delta is considered equal to the end value.
-        return (endValue >= startValue) ? endValue - startValue : endValue;
+        return (endValue > startValue) ? endValue - startValue : endValue;
     }
 }

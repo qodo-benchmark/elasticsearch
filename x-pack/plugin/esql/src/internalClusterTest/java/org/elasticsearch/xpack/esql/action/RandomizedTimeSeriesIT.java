@@ -417,11 +417,11 @@ public class RandomizedTimeSeriesIT extends AbstractEsqlIntegTestCase {
         long otherTimestamp = 0;
         for (var doc : otherWindow) {
             for (var tuple : doc) {
-                if (instantsInAdjacentWindows(tuple.v2().v1(), referenceTuple.v1(), secondsInWindow) == false) {
-                    return;
-                }
                 String id = tuple.v1();
                 if (timeseriesId.equals(id)) {
+                    if (instantsInAdjacentWindows(tuple.v2().v1(), referenceTuple.v1(), secondsInWindow) == false) {
+                        return;
+                    }
                     long timestamp = tuple.v2().v1().toEpochMilli();
                     if (otherTuple == null
                         || (timestamp > otherTimestamp && isLowerBoundary)
