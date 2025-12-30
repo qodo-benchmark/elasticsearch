@@ -48,6 +48,7 @@ import org.elasticsearch.xpack.esql.plan.logical.promql.WithinSeriesAggregate;
 import org.elasticsearch.xpack.esql.plan.logical.promql.selector.InstantSelector;
 import org.elasticsearch.xpack.esql.plan.logical.promql.selector.LabelMatcher;
 import org.elasticsearch.xpack.esql.plan.logical.promql.selector.LabelMatchers;
+import org.elasticsearch.xpack.esql.plan.logical.promql.selector.LiteralSelector;
 import org.elasticsearch.xpack.esql.plan.logical.promql.selector.Selector;
 
 import java.time.Duration;
@@ -162,14 +163,12 @@ public final class TranslatePromqlToTimeSeriesAggregate extends OptimizerRules.O
         // additional groupings (by)
         // use the groupings from the first AcrossSeriesAggregate we find
         // we're validating that all AcrossSeriesAggregates have the same grouping during analysis
-        promqlCommand.promqlPlan().forEachDownMayReturnEarly((logicalPlan, exit) -> {
+        promqlCommand.promqlPlan().forEachDown((logicalPlan) -> {
             if (logicalPlan instanceof AcrossSeriesAggregate acrossSeriesAggregate) {
                 for (NamedExpression grouping : acrossSeriesAggregate.groupings()) {
                     aggs.add(grouping);
                     groupings.add(grouping.toAttribute());
                 }
-                exit.set(true);
-
             }
         });
         plan = new Eval(stepBucket.source(), plan, List.of(stepBucket));
@@ -191,7 +190,7 @@ public final class TranslatePromqlToTimeSeriesAggregate extends OptimizerRules.O
         );
         plan = new Eval(promqlCommand.source(), plan, List.of(convertedValue));
         // project to maintain output order
-        List<NamedExpression> projections = new ArrayList<>(plan.output().size());
+        List<NamedExpression> projections = new ArrayList<>(tsOutput.size());
         projections.add(convertedValue.toAttribute());
         for (int i = 1; i < tsOutput.size(); i++) {
             projections.add(tsOutput.get(i));
@@ -234,6 +233,9 @@ public final class TranslatePromqlToTimeSeriesAggregate extends OptimizerRules.O
         if (selector instanceof InstantSelector) {
             // TODO wire lookback delta from PromqlCommand once we support window sizes independent from the step/tbucket duration
             return new LastOverTime(selector.source(), selector.series(), AggregateFunction.NO_WINDOW, promqlCommand.timestamp());
+        }
+        if (selector instanceof LiteralSelector literalSelector) {
+            return literalSelector.literal();
         }
         return selector.series();
     }
