@@ -77,7 +77,7 @@ public abstract class IdpRestTestCase extends ESRestTestCase {
         .configFile("wildcard_services.json", Resource.fromClasspath("wildcard_services.json"))
         // The SAML SP is preconfigured with the metadata of the IDP
         .configFile("idp-metadata.xml", Resource.fromClasspath("idp-metadata.xml"))
-        .user("admin_user", "admin-password")
+        .user("admin_user", "admin-password", "superuser", false)
         .user("idp_admin", "idp-password", "idp_admin", false)
         .user("idp_user", "idp-password", "idp_user", false)
         .build();

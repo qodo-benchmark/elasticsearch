@@ -45,7 +45,7 @@ public class TlsWithBasicLicenseIT extends ESRestTestCase {
     @ClassRule
     public static ElasticsearchCluster cluster = ElasticsearchCluster.local()
         .distribution(DistributionType.DEFAULT)
-        .nodes(2)
+        .nodes(1)
         .configFile("http.key", Resource.fromClasspath("ssl/http.key"))
         .configFile("http.crt", Resource.fromClasspath("ssl/http.crt"))
         .configFile("transport.key", Resource.fromClasspath("ssl/transport.key"))

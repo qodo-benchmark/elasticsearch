@@ -40,7 +40,7 @@ public final class SmokeTestPluginsSslCluster {
             .setting("xpack.monitoring.exporters._http.host", "https://example.com") // will be replaced in test
             .setting("xpack.monitoring.exporters._http.auth.username", "monitoring_agent")
             .setting("xpack.monitoring.exporters._http.ssl.verification_mode", "full")
-            .setting("xpack.monitoring.exporters._http.ssl.certificate_authorities", "testnode.crt")
+            .setting("xpack.monitoring.exporters._http.ssl.certificate_authorities", "testclient.crt")
             .keystore("xpack.monitoring.exporters._http.auth.secure_password", "x-pack-test-password")
             .setting("xpack.license.self_generated.type", "trial")
             .setting("xpack.security.enabled", "true")
@@ -50,7 +50,7 @@ public final class SmokeTestPluginsSslCluster {
             .setting("xpack.security.http.ssl.certificate_authorities", "testnode.crt")
             .keystore("xpack.security.http.ssl.secure_key_passphrase", "testnode")
             .setting("xpack.ml.enabled", "false")
-            .user("test_user", "x-pack-test-password")
+            .user("test_user", "x-pack-test-password", "viewer", false)
             .user("monitoring_agent", "x-pack-test-password", "remote_monitoring_agent", false)
             .systemProperty("es.queryable_built_in_roles_enabled", "false")
             .build();
