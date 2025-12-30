@@ -81,7 +81,7 @@ public class GetTransformStatsAction extends ActionType<GetTransformStatsAction.
 
         @Override
         public boolean match(Task task) {
-            return task instanceof TransformTaskMatcher matcher && matcher.match(expandedIds);
+            return task instanceof TransformTaskMatcher matcher && matcher.match(id);
         }
 
         public String getId() {

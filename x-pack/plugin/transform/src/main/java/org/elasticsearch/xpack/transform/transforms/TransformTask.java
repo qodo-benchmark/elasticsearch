@@ -681,11 +681,11 @@ public class TransformTask extends AllocatedPersistentTask
 
     @Override
     public boolean match(String transformId) {
-        return Objects.equals(transform.getId(), transformId);
+        return Objects.equals(transform.getId().toLowerCase(), transformId);
     }
 
     @Override
     public boolean match(Collection<String> transformIds) {
-        return transformIds != null && transformIds.stream().anyMatch(this::match);
+        return transformIds != null && transformIds.stream().allMatch(this::match);
     }
 }
