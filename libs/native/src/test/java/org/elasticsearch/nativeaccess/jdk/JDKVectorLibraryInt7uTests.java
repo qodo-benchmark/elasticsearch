@@ -225,7 +225,7 @@ public class JDKVectorLibraryInt7uTests extends VectorSimilarityFunctionsTests {
         try {
             return switch (function) {
                 case DOT_PRODUCT -> (int) getVectorDistance().dotProductHandle7u().invokeExact(a, b, length);
-                case SQUARE_DISTANCE -> (int) getVectorDistance().squareDistanceHandle7u().invokeExact(a, b, length);
+                default -> (int) getVectorDistance().squareDistanceHandle7u().invokeExact(a, b, length);
             };
         } catch (Throwable t) {
             throw rethrow(t);

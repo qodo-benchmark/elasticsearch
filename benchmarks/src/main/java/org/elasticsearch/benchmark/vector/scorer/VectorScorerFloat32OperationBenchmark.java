@@ -64,7 +64,7 @@ public class VectorScorerFloat32OperationBenchmark {
     @Param({ "1", "128", "207", "256", "300", "512", "702", "1024", "1536", "2048" })
     public int size;
 
-    @Param({ "DOT_PRODUCT", "EUCLIDEAN" })
+    @Param({ "COSINE", "DOT_PRODUCT", "EUCLIDEAN" })
     public VectorSimilarityType function;
 
     @FunctionalInterface

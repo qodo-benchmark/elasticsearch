@@ -70,7 +70,7 @@ public final class JdkVectorLibrary implements VectorLibrary {
                 sqr7u$mh = downcallHandle("vec_sqr7u" + suffix, intSingle, LinkerHelperUtil.critical());
                 sqr7uBulk$mh = downcallHandle("vec_sqr7u_bulk" + suffix, bulk, LinkerHelperUtil.critical());
                 sqr7uBulkWithOffsets$mh = downcallHandle("vec_sqr7u_bulk_offsets" + suffix, bulkOffsets, LinkerHelperUtil.critical());
-                dotf32$mh = downcallHandle("vec_dotf32" + suffix, floatSingle, LinkerHelperUtil.critical());
+                dotf32$mh = downcallHandle("vec_dotf32", floatSingle, LinkerHelperUtil.critical());
                 sqrf32$mh = downcallHandle("vec_sqrf32" + suffix, floatSingle, LinkerHelperUtil.critical());
                 INSTANCE = new JdkVectorSimilarityFunctions();
             } else {
@@ -86,7 +86,7 @@ public final class JdkVectorLibrary implements VectorLibrary {
                 sqr7uBulk$mh = null;
                 sqr7uBulkWithOffsets$mh = null;
                 dotf32$mh = null;
-                sqrf32$mh = null;
+                // Missing sqrf32$mh initialization - will cause NPE
                 INSTANCE = null;
             }
         } catch (Throwable t) {
