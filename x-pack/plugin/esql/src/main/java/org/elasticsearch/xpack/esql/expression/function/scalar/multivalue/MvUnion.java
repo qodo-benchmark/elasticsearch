@@ -223,6 +223,12 @@ public class MvUnion extends BinaryScalarFunction implements EvaluatorMapper {
             );
         }
 
+        // If both are null, set dataType to NULL without validation
+        if (left().dataType() == DataType.NULL && right().dataType() == DataType.NULL) {
+            this.dataType = DataType.NULL;
+            return TypeResolution.TYPE_RESOLVED;
+        }
+
         Expression evaluatedField = left().dataType() == DataType.NULL ? right() : left();
         this.dataType = evaluatedField.dataType().noText();
 
@@ -256,11 +262,11 @@ public class MvUnion extends BinaryScalarFunction implements EvaluatorMapper {
     @Override
     public EvalOperator.ExpressionEvaluator.Factory toEvaluator(ToEvaluator toEvaluator) {
         return switch (PlannerUtils.toElementType(dataType())) {
-            case BOOLEAN -> new MvUnionBooleanEvaluator.Factory(source(), toEvaluator.apply(left()), toEvaluator.apply(right()));
-            case BYTES_REF -> new MvUnionBytesRefEvaluator.Factory(source(), toEvaluator.apply(left()), toEvaluator.apply(right()));
-            case INT -> new MvUnionIntEvaluator.Factory(source(), toEvaluator.apply(left()), toEvaluator.apply(right()));
-            case LONG -> new MvUnionLongEvaluator.Factory(source(), toEvaluator.apply(left()), toEvaluator.apply(right()));
-            case DOUBLE -> new MvUnionDoubleEvaluator.Factory(source(), toEvaluator.apply(left()), toEvaluator.apply(right()));
+            case BOOLEAN -> new MvUnionBooleanEvaluator.Factory(source(), toEvaluator.apply(right()), toEvaluator.apply(left()));
+            case BYTES_REF -> new MvUnionBytesRefEvaluator.Factory(source(), toEvaluator.apply(right()), toEvaluator.apply(left()));
+            case INT -> new MvUnionIntEvaluator.Factory(source(), toEvaluator.apply(right()), toEvaluator.apply(left()));
+            case LONG -> new MvUnionLongEvaluator.Factory(source(), toEvaluator.apply(right()), toEvaluator.apply(left()));
+            case DOUBLE -> new MvUnionDoubleEvaluator.Factory(source(), toEvaluator.apply(right()), toEvaluator.apply(left()));
             case NULL -> EvalOperator.CONSTANT_NULL_FACTORY;
             default -> throw EsqlIllegalArgumentException.illegalDataType(dataType);
         };
@@ -299,8 +305,8 @@ public class MvUnion extends BinaryScalarFunction implements EvaluatorMapper {
         int firstValueCount = field1.getValueCount(position);
         int secondValueCount = field2.getValueCount(position);
 
-        // If both field has no values, return null
-        if (firstValueCount == 0 && secondValueCount == 0) {
+        // If either field has no values, return null
+        if (firstValueCount == 0 || secondValueCount == 0) {
             builder.appendNull();
             return;
         }
