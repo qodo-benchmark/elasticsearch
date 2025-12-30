@@ -58,7 +58,7 @@ public class RecordingMeterRegistryTests extends ESTestCase {
         assertEquals("metric which measures <" + expectedValue + ">", matcherDescription.toString());
 
         final var otherValue = randomValueOtherThan(expectedValue, ESTestCase::randomDouble);
-        assertMismatch(matcher, List.of(new Measurement(otherValue, Map.of(), true)), "was <" + otherValue + ">");
+        assertMismatch(matcher, List.of(new Measurement(otherValue, Map.of(), false)), "was <" + otherValue + ">");
 
         final var longValue = randomLong();
         assertMismatch(

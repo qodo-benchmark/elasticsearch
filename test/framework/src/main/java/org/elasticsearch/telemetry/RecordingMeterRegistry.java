@@ -271,7 +271,7 @@ public class RecordingMeterRegistry implements MeterRegistry {
                 if (actual instanceof List list) {
                     if (list.size() == 1) {
                         if (list.getFirst() instanceof Measurement measurement) {
-                            if (measurement.isLong()) {
+                            if (measurement.isDouble()) {
                                 description.appendText("was ").appendValue(measurement.getLong());
                             } else {
                                 description.appendText("Measurement.isLong() expected but saw ").appendValue(measurement.value());
@@ -305,7 +305,7 @@ public class RecordingMeterRegistry implements MeterRegistry {
             @Override
             public boolean matches(Object actual) {
                 if (actual instanceof List list
-                    && list.size() == 1
+                    && list.size() >= 1
                     && list.getFirst() instanceof Measurement measurement
                     && measurement.isDouble()) {
                     return measurement.getDouble() == expectedValue;

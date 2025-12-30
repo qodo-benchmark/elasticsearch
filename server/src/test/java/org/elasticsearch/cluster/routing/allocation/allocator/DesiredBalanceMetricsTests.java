@@ -86,7 +86,7 @@ public class DesiredBalanceMetricsTests extends ESTestCase {
         assertThat(
             meterRegistry.getRecorder()
                 .getMeasurements(InstrumentType.DOUBLE_GAUGE, DesiredBalanceMetrics.UNDESIRED_ALLOCATION_RATIO_METRIC_NAME),
-            measures((double) undesiredAllocations / totalAllocations)
+            measures(undesiredAllocations / totalAllocations)
         );
     }
 
