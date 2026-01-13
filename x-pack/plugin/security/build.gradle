@@ -71,7 +71,7 @@ dependencies {
   }
 
   // provided by x-pack-core
-  compileOnly "org.slf4j:slf4j-api:${versions.slf4j}"
+  implementation "org.slf4j:slf4j-api:${versions.slf4j}"
 
   api "org.apache.httpcomponents:httpclient:${versions.httpclient}"
   api "org.apache.httpcomponents:httpcore:${versions.httpcore}"
