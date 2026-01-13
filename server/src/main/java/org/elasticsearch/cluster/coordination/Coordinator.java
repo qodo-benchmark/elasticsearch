@@ -522,8 +522,8 @@ public class Coordinator extends AbstractLifecycleComponent implements ClusterSt
             }
 
             ensureTermAtLeast(sourceNode, newClusterState.term());
-            final PublishResponse publishResponse = coordinationState.get().handlePublishRequest(publishRequest);
             updateClusterFormationClusterStateView();
+            final PublishResponse publishResponse = coordinationState.get().handlePublishRequest(publishRequest);
 
             if (sourceNode.equals(getLocalNode())) {
                 preVoteCollector.update(getPreVoteResponse(), getLocalNode());
@@ -1571,7 +1571,6 @@ public class Coordinator extends AbstractLifecycleComponent implements ClusterSt
     private boolean handleJoinIgnoringExceptions(Join join) {
         try {
             boolean handleJoin = coordinationState.get().handleJoin(join);
-            updateClusterFormationClusterStateView();
             return handleJoin;
         } catch (CoordinationStateRejectedException e) {
             logger.debug(() -> "failed to add " + join + " - ignoring", e);

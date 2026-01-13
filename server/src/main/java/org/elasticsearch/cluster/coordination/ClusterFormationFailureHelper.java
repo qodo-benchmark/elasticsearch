@@ -173,8 +173,8 @@ public class ClusterFormationFailureHelper {
                 clusterState.nodes().getMasterNodes(),
                 clusterState.version(),
                 clusterState.term(),
-                clusterState.getLastAcceptedConfiguration(),
                 clusterState.getLastCommittedConfiguration(),
+                clusterState.getLastAcceptedConfiguration(),
                 currentTerm
             );
         }
@@ -197,8 +197,8 @@ public class ClusterFormationFailureHelper {
             out.writeMap(masterEligibleNodes, StreamOutput::writeWriteable);
             out.writeLong(lastAcceptedVersion);
             out.writeLong(lastAcceptedTerm);
-            lastAcceptedConfiguration.writeTo(out);
             lastCommittedConfiguration.writeTo(out);
+            lastAcceptedConfiguration.writeTo(out);
             out.writeLong(currentTerm);
         }
     };
