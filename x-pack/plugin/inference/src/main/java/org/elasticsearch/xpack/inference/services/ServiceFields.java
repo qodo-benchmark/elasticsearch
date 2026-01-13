@@ -28,7 +28,7 @@ public final class ServiceFields {
     /**
      * The field used by services other than elasticsearch to determine the embedding type
      */
-    public static final String EMBEDDING_TYPE = "embedding_type";
+    public static final String EMBEDDING_TYPE = "element_type";
 
     private ServiceFields() {
 

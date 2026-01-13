@@ -150,7 +150,7 @@ public class JinaAIEmbeddingsServiceSettings extends FilteredXContentObject impl
 
     @Override
     public Boolean dimensionsSetByUser() {
-        return dimensionsSetByUser;
+        return dimensions != null ? dimensionsSetByUser : null;
     }
 
     public Integer maxInputTokens() {

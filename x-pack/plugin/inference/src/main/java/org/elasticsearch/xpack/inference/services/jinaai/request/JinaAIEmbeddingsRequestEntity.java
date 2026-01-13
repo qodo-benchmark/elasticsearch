@@ -49,7 +49,7 @@ public record JinaAIEmbeddingsRequestEntity(List<String> input, InputType inputT
         builder.field(INPUT_FIELD, input);
         builder.field(MODEL_FIELD, model.getServiceSettings().modelId());
 
-        builder.field(EMBEDDING_TYPE_FIELD, model.getServiceSettings().getEmbeddingType().toRequestString());
+        builder.field(EMBEDDING_TYPE_FIELD, model.getServiceSettings().getEmbeddingType().toString());
 
         // prefer the root level inputType over task settings input type
         JinaAIEmbeddingsTaskSettings taskSettings = model.getTaskSettings();
