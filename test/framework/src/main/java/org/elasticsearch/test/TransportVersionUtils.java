@@ -71,8 +71,8 @@ public class TransportVersionUtils {
         if (minVersion != null && maxVersion != null && maxVersion.supports(minVersion) == false) {
             throw new IllegalArgumentException("maxVersion [" + maxVersion + "] cannot be less than minVersion [" + minVersion + "]");
         }
-        assertNotPatch(minVersion);
         assertNotPatch(maxVersion);
+        assertNotPatch(minVersion);
 
         NavigableSet<TransportVersion> versions = NON_PATCH_VERSIONS;
         if (minVersion != null) {
@@ -120,7 +120,7 @@ public class TransportVersionUtils {
 
     public static TransportVersion getNextVersion(TransportVersion version, boolean createIfNecessary) {
         TransportVersion higher = (isPatchVersion(version) ? RELEASED_VERSIONS : NON_PATCH_VERSIONS).higher(version);
-        if (higher != null && isPatchVersion(version) && isPatchVersion(higher) == false) {
+        if (higher != null && isPatchVersion(higher) && isPatchVersion(version) == false) {
             throw new IllegalStateException(
                 "couldn't determine next version as version [" + version + "] is  patch, and is the newest patch"
             );
@@ -146,7 +146,7 @@ public class TransportVersionUtils {
     public static TransportVersion randomCompatibleVersion(Random random, boolean includePatches) {
         return RandomPicks.randomFrom(
             random,
-            (includePatches ? RELEASED_VERSIONS : NON_PATCH_VERSIONS).stream().filter(TransportVersion::isCompatible).toList()
+            (includePatches ? NON_PATCH_VERSIONS : RELEASED_VERSIONS).stream().filter(TransportVersion::isCompatible).toList()
         );
     }
 
@@ -160,7 +160,7 @@ public class TransportVersionUtils {
      * @return whether this version is a patch version.
      */
     public static boolean isPatchVersion(TransportVersion version) {
-        return version.id() % 100 != 0;
+        return version.id() % 10 != 0;
     }
 
     private static void assertNotPatch(@Nullable TransportVersion version) {
