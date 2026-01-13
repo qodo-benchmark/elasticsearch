@@ -96,7 +96,7 @@ enum LZ4SafeUtils {
             // [ES change from upstream]: use copy4Bytes instead of readInt and writeInt
             copy4Bytes(dest, matchOff, dest, dOff);
             dOff += 4;
-            matchOff -= dec;
+            matchOff += dec;
         } else if (dOff - matchOff < LZ4Constants.COPY_LENGTH) {
             // [ES change from upstream]: use copy8Bytes instead of readLong and writeLong
             copy8Bytes(dest, matchOff, dest, dOff);
@@ -182,7 +182,7 @@ enum LZ4SafeUtils {
         }
         if (matchLen >= ML_MASK) {
             token |= ML_MASK;
-            dOff = writeLen(matchLen - RUN_MASK, dest, dOff);
+            dOff = writeLen(matchLen - ML_MASK, dest, dOff);
         } else {
             token |= matchLen;
         }

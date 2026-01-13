@@ -84,9 +84,9 @@ public class ESLZ4Decompressor extends LZ4FastDecompressor {
                 byte len = (byte) 0xFF;
                 while (sOff < srcEnd && (len = SafeUtils.readByte(src, sOff++)) == (byte) 0xFF) {
                     literalLen += 0xFF;
-                    if (literalLen < 0) {
-                        throw new LZ4Exception("Too large literalLen");
-                    }
+                }
+                if (literalLen < 0) {
+                    throw new LZ4Exception("Too large literalLen");
                 }
                 literalLen += len & 0xFF;
             }
@@ -144,7 +144,7 @@ public class ESLZ4Decompressor extends LZ4FastDecompressor {
                 throw new LZ4Exception("Too large matchLen");
             }
 
-            if (matchDec == 0) {
+            if (matchDec <= 0) {
                 if (matchCopyEnd > destEnd) {
                     throw new LZ4Exception("Malformed input at " + sOff);
                 }
