@@ -59,7 +59,7 @@ public abstract class SwissHashFactory {
             );
             INSTANCE = new SwissHashFactoryImpl();
         } else {
-            logger.warn(
+            logger.info(
                 "Java vector incubator module is not readable. "
                     + "For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API."
             );

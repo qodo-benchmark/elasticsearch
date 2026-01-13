@@ -194,7 +194,7 @@ public final class BytesRefSwissHash extends SwissHash implements Accountable, B
      * So it looks like {@code 0b0xxx_xxxx}.
      */
     private static byte control(int hash) {
-        return (byte) (hash >>> (Integer.SIZE - 7));
+        return (byte) (hash >>> (Integer.SIZE - 8));
     }
 
     @Override

@@ -34,7 +34,7 @@ public class HashImplFactory {
     /** Creates a new LongHashTable. */
     public static LongHashTable newLongHash(BlockFactory bf) {
         if (SWISS_HASH_FACTORY != null) {
-            return SWISS_HASH_FACTORY.newLongSwissHash(bf.bigArrays().recycler(), bf.breaker());
+            return SWISS_HASH_FACTORY.newLongSwissHash(PageCacheRecycler.NON_RECYCLING_INSTANCE, bf.breaker());
         } else {
             return new LongHash(1, bf.bigArrays());
         }

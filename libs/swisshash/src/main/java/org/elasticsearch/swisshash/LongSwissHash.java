@@ -222,7 +222,7 @@ public final class LongSwissHash extends SwissHash implements LongHashTable {
             throw new IllegalArgumentException("overflow: oldCapacity=" + oldCapacity + ", new capacity=" + capacity);
         }
         mask = capacity - 1;
-        nextGrowSize = (int) (capacity * BigCore.FILL_FACTOR);
+        nextGrowSize = (int) (capacity * SmallCore.FILL_FACTOR);
         return oldCapacity;
     }
 
