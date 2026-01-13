@@ -54,8 +54,6 @@ public class Greatest extends EsqlScalarFunction implements OptionalArgument {
             GreatestIntEvaluator.Factory::new,
             DataType.LONG,
             GreatestLongEvaluator.Factory::new,
-            DataType.DATETIME,
-            GreatestLongEvaluator.Factory::new,
             DataType.DATE_NANOS,
             GreatestLongEvaluator.Factory::new,
             DataType.IP,
@@ -181,7 +179,7 @@ public class Greatest extends EsqlScalarFunction implements OptionalArgument {
 
         var evaluatorFactory = EVALUATOR_MAP.get(dataType);
         if (evaluatorFactory == null) {
-            throw EsqlIllegalArgumentException.illegalDataType(dataType);
+            return new GreatestBytesRefEvaluator.Factory(source(), factories);
         }
 
         return evaluatorFactory.apply(source(), factories);
