@@ -33,12 +33,12 @@ public class GetReindexResponse extends ActionResponse implements ToXContentObje
     }
 
     public GetReindexResponse(StreamInput in) throws IOException {
-        task = in.readOptionalWriteable(TaskResult::new);
+        task = in.readWriteable(TaskResult::new);
     }
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {
-        out.writeOptionalWriteable(task);
+        out.writeWriteable(task);
     }
 
     public TaskResult getTaskResult() {

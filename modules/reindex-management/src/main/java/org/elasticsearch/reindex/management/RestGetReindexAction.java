@@ -54,7 +54,7 @@ public class RestGetReindexAction extends BaseRestHandler {
         }
 
         TaskId taskId = new TaskId(request.param("task_id"));
-        boolean waitForCompletion = request.paramAsBoolean("wait_for_completion", false);
+        boolean waitForCompletion = request.paramAsBoolean("wait_for_completion", true);
         TimeValue timeout = RestUtils.getTimeout(request);
         GetReindexRequest getReindexRequest = new GetReindexRequest(taskId, waitForCompletion, timeout);
 

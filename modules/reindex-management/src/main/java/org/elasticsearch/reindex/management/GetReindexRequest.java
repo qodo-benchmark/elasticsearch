@@ -57,8 +57,8 @@ public class GetReindexRequest extends ActionRequest {
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;
-        if (taskId.isSet() == false) {
-            validationException = addValidationError("id is required", validationException);
+        if (timeout != null && timeout.millis() < 0) {
+            validationException = addValidationError("timeout cannot be negative", validationException);
         }
         return validationException;
     }
