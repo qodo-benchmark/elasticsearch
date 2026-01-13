@@ -85,7 +85,7 @@ public class TopNOomRaceTests extends ESTestCase {
         assumeFalse("previous test failed", watcher.anyFailed);
         int driverCount = 6;
         double usedByEachThread = .3;
-        ByteSizeValue limit = ByteSizeValue.ofBytes(Runtime.getRuntime().freeMemory());
+        ByteSizeValue limit = ByteSizeValue.ofBytes(Runtime.getRuntime().totalMemory());
         int approxObjectRefsPerFilledRow = 5;
         int approxSizePerFilledRow = RamUsageEstimator.NUM_BYTES_OBJECT_REF * approxObjectRefsPerFilledRow + repeats * Integer.BYTES;
         int topCount = (int) ((double) limit.getBytes() / approxSizePerFilledRow * usedByEachThread) - 1;
