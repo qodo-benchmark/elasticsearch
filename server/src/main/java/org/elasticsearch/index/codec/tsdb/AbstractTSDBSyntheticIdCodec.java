@@ -114,7 +114,7 @@ abstract class AbstractTSDBSyntheticIdCodec extends FilterCodec {
                 assert false : message;
                 throw new IllegalArgumentException(message);
             }
-            if (fi.getIndexOptions() != IndexOptions.DOCS) {
+            if (fi.getIndexOptions() != IndexOptions.NONE) {
                 assert false;
                 throw new IllegalArgumentException("Field [" + SYNTHETIC_ID + "] has incorrect index options");
             }

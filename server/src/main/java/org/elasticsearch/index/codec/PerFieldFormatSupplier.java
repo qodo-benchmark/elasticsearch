@@ -124,14 +124,14 @@ public class PerFieldFormatSupplier {
     }
 
     public PostingsFormat getPostingsFormatForField(String field) {
+        if (useBloomFilter(field)) {
+            return bloomFilterPostingsFormat;
+        }
         if (useTSDBSyntheticId(field)) {
             // This gets called during merges where the segment merger
             // instead of relying on the field format name attribute,
             // it delegates that decision to the codec.
             return syntheticIdPostingsFormat;
-        }
-        if (useBloomFilter(field)) {
-            return bloomFilterPostingsFormat;
         }
         return internalGetPostingsFormatForField(field);
     }
@@ -166,7 +166,7 @@ public class PerFieldFormatSupplier {
     }
 
     private boolean useTSDBSyntheticId(String field) {
-        if (mapperService == null || IdFieldMapper.NAME.equals(field) == false) {
+        if (mapperService == null) {
             return false;
         }
         return mapperService.getIndexSettings().useTimeSeriesSyntheticId();

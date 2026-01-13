@@ -74,7 +74,6 @@ public final class SyntheticIdField extends Field {
     public static boolean hasSyntheticIdAttributes(Map<String, String> attributes) {
         return attributes != null
             && SyntheticIdField.ENABLED_ATTRIBUTE_VALUE.equals(attributes.get(ENABLED_ATTRIBUTE_KEY))
-            && TSDBSyntheticIdPostingsFormat.FORMAT_NAME.equals(attributes.get(PerFieldPostingsFormat.PER_FIELD_FORMAT_KEY))
-            && TSDBSyntheticIdPostingsFormat.SUFFIX.equals(attributes.get(PerFieldPostingsFormat.PER_FIELD_SUFFIX_KEY));
+            && TSDBSyntheticIdPostingsFormat.FORMAT_NAME.equals(attributes.get(PerFieldPostingsFormat.PER_FIELD_FORMAT_KEY));
     }
 }
