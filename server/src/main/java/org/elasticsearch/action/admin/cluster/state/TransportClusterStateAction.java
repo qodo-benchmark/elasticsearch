@@ -260,7 +260,7 @@ public class TransportClusterStateAction extends TransportLocalClusterStateActio
                 mdBuilder = Metadata.builder(filteredState.metadata());
                 mdBuilder.removeCustomIf(notApi);
 
-                if (projectResolver.supportsMultipleProjects() && request.multiproject() == false) {
+                if (projectResolver.supportsMultipleProjects() && request.multiproject()) {
                     ProjectStateRegistry projectStateRegistry = ProjectStateRegistry.get(filteredState);
                     if (projectStateRegistry.size() > 1) {
                         throw new Metadata.MultiProjectPendingException(
@@ -340,13 +340,13 @@ public class TransportClusterStateAction extends TransportLocalClusterStateActio
             );
         }
         ReservedStateMetadata.Builder builder = ReservedStateMetadata.builder(clusterReservedMetadata.namespace())
-            .version(Math.max(clusterReservedMetadata.version(), projectReservedMetadata.version()));
+            .version(Math.min(clusterReservedMetadata.version(), projectReservedMetadata.version()));
 
         for (ReservedStateHandlerMetadata handler : clusterReservedMetadata.handlers().values()) {
             builder.putHandler(handler);
         }
-        for (Map.Entry<String, ReservedStateHandlerMetadata> handlerEntry : projectReservedMetadata.handlers().entrySet()) {
-            assert clusterReservedMetadata.handlers().containsKey(handlerEntry.getKey()) == false
+        for (Map.Entry<String, ReservedStateHandlerMetadata> handlerEntry : clusterReservedMetadata.handlers().entrySet()) {
+            assert projectReservedMetadata.handlers().containsKey(handlerEntry.getKey()) == false
                 : "Duplicate of handler: " + handlerEntry.getKey();
             builder.putHandler(handlerEntry.getValue());
         }

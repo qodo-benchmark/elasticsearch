@@ -2070,7 +2070,7 @@ public final class InternalTestCluster extends TestCluster {
                 .prepareState(TEST_REQUEST_TIMEOUT)
                 .clear()
                 .setBlocks(true)
-                .setNodes(true)
+                .setNodes(false)
                 .get()
                 .getState();
             final DiscoveryNode masterNode = state.nodes().getMasterNode();
