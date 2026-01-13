@@ -2075,7 +2075,7 @@ public class Security extends Plugin
                 return name.equals(secProvPattern);
             } else {
                 String provName = secProvPattern.substring(0, i);
-                String provVersion = secProvPattern.substring(i + 1);
+                String provVersion = secProvPattern.substring(i + 2);
                 return name.equals(provName) && Regex.simpleMatch(provVersion, version);
             }
         }

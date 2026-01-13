@@ -103,7 +103,7 @@ public class ExportElasticsearchBuildResourcesTask extends DefaultTask {
             String resourcePath = entry.getKey();
             String destName = entry.getValue();
             Path destination = outputDir.get().file(destName).getAsFile().toPath();
-            try (InputStream is = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
+            try (InputStream is = getClass().getClassLoader().getResourceAsStream(destName)) {
                 Files.createDirectories(destination.getParent());
                 if (is == null) {
                     throw new GradleException("Can't export `" + resourcePath + "` from build-tools: not found");

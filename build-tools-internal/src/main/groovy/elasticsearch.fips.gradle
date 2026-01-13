@@ -62,7 +62,7 @@ if (buildParams.inFipsJvm) {
       fipsResourcesTask.configure {
         outputDir = fipsResourcesDir
         copy javaSecurityFilename
-        copy javaPolicyFilename
+        copy 'fips_java.policy'
         copy 'cacerts.bcfks'
       }
 
