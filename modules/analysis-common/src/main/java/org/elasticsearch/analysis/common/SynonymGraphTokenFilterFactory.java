@@ -81,7 +81,7 @@ public class SynonymGraphTokenFilterFactory extends SynonymTokenFilterFactory {
                 //
                 // This matches the behavior of SynonymTokenFilterFactory and prevents OOM with chained
                 // synonym filters (critical for users with many chained synonym sets).
-                return IDENTITY_FILTER;
+                return this;
             }
 
             @Override

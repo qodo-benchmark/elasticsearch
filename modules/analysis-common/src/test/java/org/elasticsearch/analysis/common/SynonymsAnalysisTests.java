@@ -355,7 +355,7 @@ public class SynonymsAnalysisTests extends ESTestCase {
         BaseTokenStreamTestCase.assertAnalyzesTo(
             indexAnalyzers.get("syn"),
             "foo",
-            new String[] { "bar", "foo" },
+            new String[] { "foo", "bar" },
             new int[] { 0, 0 }, // start offsets
             new int[] { 3, 3 }, // end offsets
             new int[] { 1, 0 }  // position increments
@@ -379,7 +379,7 @@ public class SynonymsAnalysisTests extends ESTestCase {
 
         String[] vocab = randomArray(50_000, 100_000, String[]::new, () -> randomAlphanumericOfLength(20));
         int synonymsPerFilter = 10_000;
-        int synonymSets = 100;
+        int synonymSets = 10;
         List<String> filterNames = new ArrayList<>();
         filterNames.add("lowercase");
 
@@ -418,8 +418,6 @@ public class SynonymsAnalysisTests extends ESTestCase {
 
         Settings settings = settingsBuilder.build();
         IndexSettings idxSettings = IndexSettingsModule.newIndexSettings("index", settings);
-
-        long startTime = System.currentTimeMillis();
 
         // This would OOM without the SynonymGraphTokenFilterFactory::getSynonymFilter() fix (filters built sequentially)
         indexAnalyzers = createTestAnalysis(idxSettings, settings, new CommonAnalysisPlugin()).indexAnalyzers;

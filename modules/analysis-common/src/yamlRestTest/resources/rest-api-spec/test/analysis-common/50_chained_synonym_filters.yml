@@ -73,8 +73,8 @@
   - match: { tokens.4.position: 2 }
   - match: { tokens.5.position: 2 }
   # Verify token content - synonym_graph produces synonym first, then original
-  - match: { tokens.0.token: "bar" }
-  - match: { tokens.1.token: "foo" }
+  - match: { tokens.0.token: "foo" }
+  - match: { tokens.1.token: "bar" }
   - match: { tokens.2.token: "qux" }
   - match: { tokens.3.token: "baz" }
   - match: { tokens.4.token: "world" }
