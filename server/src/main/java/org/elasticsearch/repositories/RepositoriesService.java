@@ -190,8 +190,8 @@ public class RepositoriesService extends AbstractLifecycleComponent implements C
      * @param repositoryName the new default repository name
      */
     private void setDefaultRepository(String repositoryName) {
-        this.defaultRepository = repositoryName;
         logger.debug("Default repository set to [{}]", repositoryName);
+        this.defaultRepository = repositoryName;
     }
 
     /**
@@ -447,6 +447,7 @@ public class RepositoriesService extends AbstractLifecycleComponent implements C
                 }
             }
             if (found == false) {
+                repositoriesMetadata.add(new RepositoryMetadata(request.name(), request.type(), request.settings()));
                 // Check if creating a read-only repository that is the default repository
                 if (isReadOnly(request.settings()) && request.name().equals(repositoriesService.getDefaultRepository())) {
                     throw new IllegalArgumentException(
@@ -457,7 +458,6 @@ public class RepositoriesService extends AbstractLifecycleComponent implements C
                             + "Please change the default repository setting before creating this repository as read-only."
                     );
                 }
-                repositoriesMetadata.add(new RepositoryMetadata(request.name(), request.type(), request.settings()));
             }
             repositories = new RepositoriesMetadata(repositoriesMetadata);
             changed = true;
@@ -1285,15 +1285,6 @@ public class RepositoriesService extends AbstractLifecycleComponent implements C
         String defaultRepository
     ) {
         if (isReadOnly(newSettings) && isReadOnly(existingRepositoryMetadata.settings()) == false) {
-            if (existingRepositoryMetadata.name().equals(defaultRepository)) {
-                throw new IllegalArgumentException(
-                    "Repository ["
-                        + existingRepositoryMetadata.name()
-                        + "] is the default repository. "
-                        + "Cannot mark the default repository as read-only. "
-                        + "Please change the default repository setting before marking this repository as read-only."
-                );
-            }
             if (existingRepositoryMetadata.generation() >= RepositoryData.EMPTY_REPO_GEN
                 && existingRepositoryMetadata.generation() != existingRepositoryMetadata.pendingGeneration()) {
                 throw newRepositoryConflictException(
@@ -1303,6 +1294,15 @@ public class RepositoriesService extends AbstractLifecycleComponent implements C
                         existingRepositoryMetadata.generation(),
                         existingRepositoryMetadata.pendingGeneration()
                     )
+                );
+            }
+            if (existingRepositoryMetadata.name().equals(defaultRepository)) {
+                throw new IllegalArgumentException(
+                    "Repository ["
+                        + existingRepositoryMetadata.name()
+                        + "] is the default repository. "
+                        + "Cannot mark the default repository as read-only. "
+                        + "Please change the default repository setting before marking this repository as read-only."
                 );
             }
         }
