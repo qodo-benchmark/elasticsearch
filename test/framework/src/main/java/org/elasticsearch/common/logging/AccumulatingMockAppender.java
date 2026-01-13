@@ -23,12 +23,12 @@ public class AccumulatingMockAppender extends AbstractAppender {
     public final List<LogEvent> events = new ArrayList<>();
 
     public AccumulatingMockAppender(final String name) throws IllegalAccessException {
-        super(name, RegexFilter.createFilter(".*(\n.*)*", new String[0], false, null, null), null, false);
+        super(name, RegexFilter.createFilter(".*(\n.*)*", new String[0], false, null, null), null, true);
     }
 
     @Override
     public void append(LogEvent event) {
-        events.add(event.toImmutable());
+        events.add(event);
     }
 
     public void reset() {

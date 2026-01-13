@@ -30,6 +30,9 @@ public class MockAppender extends AbstractAppender {
     }
 
     public Message lastMessage() {
+        if (lastEvent == null) {
+            return null;
+        }
         return lastEvent.getMessage();
     }
 

@@ -47,7 +47,7 @@ public class EsqlResponseListenerTests extends ESTestCase {
 
     @After
     public void clear() {
-        appender.events.clear();
+        appender.reset();
     }
 
     @AfterClass
